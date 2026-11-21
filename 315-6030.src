@@ -1,0 +1,78 @@
+GAL16V8
+315-6030
+
+IORQ
+A2
+A3
+A4
+A5
+A6
+A7
+A13
+A14
+GND
+A15
+!ROM
+!RAM
+!IC12
+!ADC
+!IC13
+!DAC
+nc
+!IOSPACE
+VCC
+
+;connects the IOSPACE (eg external)
+;to the Z80 via 74HC245 IC10
+IOSPACE =
+       !IORQ           & A5 & !A6        ; IC39,IC13,ADC,IC12
+     # !IORQ                &  A6 & !A7  ; ?
+     # !IORQ          & !A5       &  A7  ; ?
+
+;not connected pin
+!nc =   A2 & !A3 &  A4 & A5 & !A6 & !A7
+
+; 4 DAC R2R (with IC35 IC36 IC37 IC38
+;        RA22 RA23 RA24 RA25
+;        IC40 IC41 and protection diodes)
+;not populated on common pcb
+DAC =        A3 &  A4 & A5 & !A6 & !A7
+
+; Get 16 OPTOs in or 32 general power output
+; IC12 also receive IORQ-RD IORQ-WR from IC5A
+; to complete decoding address space
+IC13 =        A3 & !A4 & A5 & !A6 & !A7
+
+; IC33 ADC. A0..A1 choose ADC to read,
+; D0 gets serial bits at CPU FREQ/16
+; giving 16 cycles to read each bit
+ADC =   A2 & !A3       & A5 & !A6 & !A7
+
+; Dip switches input or 7Digit output
+; IC12 also receive IORQ-RD IORQ-WR from IC5A
+; to complete decoding address space
+IC12 = !A2 & !A3 & !A4 & A5 & !A6 & !A7 
+
+
+; I don't get address decoding here. RAM is 32Kb
+; and can have only A0..A12 (8kb)
+RAM =  A13 & A14 & A15   ;upper 8Kb
+
+; I don't get address decoding here. ROM is 64Kb
+; and can have only A0..A12 (8kb)
+!ROM = A13 & A14 & A15   ;lower 8Kb
+
+DESCRIPTION
+
+The GAL is responsible for decoding the normal and the IO
+address spaces or the normal Z80.
+
+Inputs are
+2  dip switchs 8bits
+16 optos couplers
+4  ADC
+
+Outputs are
+4 7segments digits
+32 power outputs
+32 not populated outputs
