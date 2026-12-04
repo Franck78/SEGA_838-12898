@@ -25,42 +25,48 @@ VCC
 ;connects the IOSPACE (eg external)
 ;to the Z80 via 74HC245 IC10
 IOSPACE =
-       !IORQ           & A5 & !A6        ; IC39,IC13,ADC,IC12
-     # !IORQ                &  A6 & !A7  ; ?
-     # !IORQ          & !A5       &  A7  ; ?
+       !IORQ           & !A6 & A5        ; x 0 1 x x x x x   #20..#3F  #A0..#AF   IC39,IC13,ADC,IC12
+     # !IORQ    !A7    &  A6             ; 0 1 x x x x x x   #40..#7F
+     # !IORQ     A7         & !A5        ; 1 x 0 x x x x x   #80..#9F  #C0..#DF
+
+; Dip switches input or 7Digit output
+; IC12 also receive IORQ-RD IORQ-WR from IC5A
+; to complete decoding address space
+IC12 = !A7 & !A6 & A5 & !A4 & !A3 & !A2    #20..#23
+;        0    0     2     0    0     0   x  x
+
+; IC33 ADC. A0..A1 choose ADC to read,
+; D0 gets serial bits at CPU FREQ/16
+; giving 16 cycles to read each bit
+ADC =   !A7 & !A6 & A5      & !A3 & A2     #24..#27    #34..#37
+;         0    0     2   x     0     1  x  x
+
+; Get 16 OPTOs in or 32 general power output
+; IC12 also receive IORQ-RD IORQ-WR from IC5A
+; to complete decoding address space
+IC13 =  !A7 & !A6 & A5 & !A4 & A3         #28..#2F
+;        0     0    2     0     1   x  x  x
 
 ;not connected pin
-!nc =   A2 & !A3 &  A4 & A5 & !A6 & !A7
+!nc=   !A7 & !A6 & A5 & A4 & !A3  #       #30..#37
+;        0     0    2     1    0   x  x  x
 
 ; 4 DAC R2R (with IC35 IC36 IC37 IC38
 ;        RA22 RA23 RA24 RA25
 ;        IC40 IC41 and protection diodes)
 ;not populated on common pcb
-DAC =        A3 &  A4 & A5 & !A6 & !A7
-
-; Get 16 OPTOs in or 32 general power output
-; IC12 also receive IORQ-RD IORQ-WR from IC5A
-; to complete decoding address space
-IC13 =        A3 & !A4 & A5 & !A6 & !A7
-
-; IC33 ADC. A0..A1 choose ADC to read,
-; D0 gets serial bits at CPU FREQ/16
-; giving 16 cycles to read each bit
-ADC =   A2 & !A3       & A5 & !A6 & !A7
-
-; Dip switches input or 7Digit output
-; IC12 also receive IORQ-RD IORQ-WR from IC5A
-; to complete decoding address space
-IC12 = !A2 & !A3 & !A4 & A5 & !A6 & !A7 
+DAC =   !A7 & !A6 & A5 & A4 & A3  #       #38..#3F
+;        0     0    2     1    1   x  x  x
 
 
 ; I don't get address decoding here. RAM is 32Kb
 ; and can have only A0..A12 (8kb)
-RAM =  A13 & A14 & A15   ;upper 8Kb
-
+RAM =  A13 & A14 & A15   ;upper 8Kb  #Exxx
+;       1      1    1   x  xxxx
 ; I don't get address decoding here. ROM is 64Kb
 ; and can have only A0..A12 (8kb)
-!ROM = A13 & A14 & A15   ;lower 8Kb
+!ROM = A13 & A14 & A15   ;lower 8Kb  #0xxx
+;       1     1     1   x  xxxx
 
 DESCRIPTION
 
